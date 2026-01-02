@@ -1,2 +1,44 @@
-# ecg-stress-detection-hrv
-ECG-based stress detection using heart rate variability analysis
+# ECG-Based Stress Detection Using HRV
+
+## Overview
+This project implements an ECG signal processing pipeline to estimate
+stress levels using **Heart Rate Variability (HRV)** parameters.
+The objective is to study how variations in RR intervals reflect
+autonomic nervous system activity related to stress.
+
+This is an academic biomedical engineering project focused on
+signal analysis and physiological interpretation.
+
+## Signal Source
+• ECG signals acquired using AD8232 ECG front-end  
+• Sampling and acquisition performed via microcontroller / recorded dataset  
+
+> Raw ECG data is not included in this repository.
+
+## Methodology
+• ECG signal preprocessing (noise removal, normalization)  
+• R-peak detection from ECG waveform  
+• RR interval extraction  
+• HRV time-domain feature computation  
+• Stress level estimation based on HRV trends  
+
+## HRV Features Used
+• Mean RR interval  
+• SDNN (standard deviation of NN intervals)  
+• RMSSD (root mean square of successive RR differences)  
+
+## Stress Interpretation
+Reduced HRV values typically indicate **higher stress levels** due to
+sympathetic nervous system dominance.
+
+## Tools & Technologies
+• Python  
+• NumPy, SciPy  
+• Biomedical signal processing techniques  
+
+## Disclaimer
+This project is for **educational and research purposes only**  
+and is **not intended for medical diagnosis**.
+
+## Author
+Prawin M – Biomedical Engineering
