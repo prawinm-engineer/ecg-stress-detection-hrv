@@ -9,11 +9,13 @@ autonomic nervous system activity related to stress.
 This is an academic biomedical engineering project focused on
 signal analysis and physiological interpretation.
 
-## Signal Source
-• ECG signals acquired using AD8232 ECG front-end  
-• Sampling and acquisition performed via microcontroller / recorded dataset  
+## Signal Acquisition (Hardware)
+• ECG signals acquired using **AD8232 ECG front-end**  
+• Data acquisition performed using **Arduino Uno**  
+• Analog ECG output streamed via serial communication  
+• Raw ECG data processed offline in Python for HRV analysis  
 
-> Raw ECG data is not included in this repository.
+> Arduino acquisition code is available in the `arduino/` directory.
 
 ## Methodology
 • ECG signal preprocessing (noise removal, normalization)  
@@ -21,6 +23,14 @@ signal analysis and physiological interpretation.
 • RR interval extraction  
 • HRV time-domain feature computation  
 • Stress level estimation based on HRV trends  
+
+## Hardware–Software Workflow
+1. ECG signal acquired using AD8232 sensor  
+2. Arduino streams raw ECG data via serial  
+3. ECG signal preprocessed (filtering & normalization)  
+4. R-peak detection and RR interval extraction  
+5. HRV feature computation  
+6. Rule-based stress classification  
 
 ## HRV Features Used
 • Mean RR interval  
