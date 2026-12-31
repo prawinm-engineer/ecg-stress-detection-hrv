@@ -102,3 +102,8 @@ The thresholds are illustrative and have no validated stress labels behind them.
 ## Verification
 
 Run `python -m unittest -v` to check synthetic peak timing at 200, 250 and 500 Hz, metric units, invalid inputs, serial frame integrity and rule boundaries. Physical acquisition and classification accuracy require separate evaluation.
+
+---
+
+**[Prawin M](https://github.com/prawinm-engineer)** · Project developer and maintainer  
+Biomedical Engineering · PSG College of Technology
