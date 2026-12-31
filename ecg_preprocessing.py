@@ -1,40 +1,24 @@
-"""
-ECG signal preprocessing utilities
-"""
-
+"""Reproducible ECG-like pulses and offline zero-phase filtering."""
 import numpy as np
-from scipy.signal import butter, filtfilt
-
-def bandpass_filter(ecg_signal, fs, lowcut=0.5, highcut=40.0, order=4):
-    """
-    Bandpass filter for ECG signal to remove baseline wander and high-frequency noise.
-    
-    Parameters:
-        ecg_signal (array): Raw ECG signal
-        fs (int): Sampling frequency (Hz)
-        lowcut (float): Low cutoff frequency
-        highcut (float): High cutoff frequency
-
-    Returns:
-        array: Filtered ECG signal
-    """
-
-    nyquist = 0.5 * fs
-    low = lowcut / nyquist
-    high = highcut / nyquist
-
-    b, a = butter(order, [low, high], btype='band')
-    filtered_ecg = filtfilt(b, a, ecg_signal)
-
-    return filtered_ecg
+from scipy.signal import butter, sosfiltfilt
 
 
-def normalize_signal(ecg_signal):
-    """
-    Normalize ECG signal to zero mean and unit variance.
-    """
+def simulate(fs=250, swing=0.08):
+    t = np.arange(fs * 30) / fs
+    signal = 0.15 * np.sin(1.2 * t) + np.random.default_rng(42).normal(0, .018, t.size)
+    beats = .5 + np.cumsum(.8 + swing * np.sin(np.arange(35) * 1.5))
+    for beat in beats:
+        for offset, width, height in [(-.16, .035, .12), (0, .014, 1),
+                                      (.035, .013, -.24), (.24, .055, .22)]:
+            signal += height * np.exp(-.5 * ((t - beat - offset) / width)**2)
+    return signal, beats
 
-    ecg_signal = ecg_signal - np.mean(ecg_signal)
-    ecg_signal = ecg_signal / np.std(ecg_signal)
 
-    return ecg_signal
+def bandpass_filter(signal, fs):
+    x = np.asarray(signal, dtype=float)
+    if fs < 100 or x.ndim != 1 or x.size < 5 * fs or not np.isfinite(x).all():
+        raise ValueError("Expected one finite column, >=5 seconds and fs >=100 Hz")
+    if np.ptp(x) == 0:
+        raise ValueError("Flat signal")
+    sos = butter(4, [0.5, 40], fs=fs, btype="bandpass", output="sos")
+    return sosfiltfilt(sos, x)

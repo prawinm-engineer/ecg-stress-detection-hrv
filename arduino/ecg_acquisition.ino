@@ -1,36 +1,25 @@
-/*
-  ECG Signal Acquisition using AD8232
-  Board: Arduino Uno
-  Purpose: Acquire raw ECG signal for HRV and stress analysis
-
-  NOTE:
-  This code only performs signal acquisition.
-  Signal processing and stress analysis are done offline in Python.
-*/
-
-const int ECG_PIN = A0;      // AD8232 OUTPUT connected to A0
-const int LO_PLUS = 10;     // Lead-off detection +
-const int LO_MINUS = 11;    // Lead-off detection -
+const unsigned long periodUs = 5000;
+unsigned long nextSample;
+unsigned long sequence = 0;
 
 void setup() {
-  Serial.begin(9600);
-
-  pinMode(LO_PLUS, INPUT);
-  pinMode(LO_MINUS, INPUT);
-
-  Serial.println("ECG acquisition started...");
+  pinMode(10, INPUT);
+  pinMode(11, INPUT);
+  Serial.begin(115200);
+  nextSample = micros();
 }
 
 void loop() {
-
-  // Check if leads are disconnected
-  if (digitalRead(LO_PLUS) == 1 || digitalRead(LO_MINUS) == 1) {
-    Serial.println("Leads disconnected!");
-  } 
-  else {
-    int ecgValue = analogRead(ECG_PIN);
-    Serial.println(ecgValue);
+  unsigned long now = micros();
+  if ((long)(now - nextSample) < 0) return;
+  if (now - nextSample >= periodUs) {
+    Serial.println("OVERRUN");
+    nextSample = now + periodUs;
+    return;
   }
-
-  delay(5); // ~200 Hz sampling
+  nextSample += periodUs;
+  int sample = (digitalRead(10) || digitalRead(11)) ? -1 : analogRead(A0);
+  Serial.print(sequence++);
+  Serial.print(',');
+  Serial.println(sample);
 }

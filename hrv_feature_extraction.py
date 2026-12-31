@@ -1,57 +1,21 @@
-"""
-HRV feature extraction from ECG signal
-"""
-
+"""Beat timing for clean, upright, single-channel waveforms."""
 import numpy as np
 from scipy.signal import find_peaks
-
-def detect_r_peaks(ecg_signal, fs):
-    """
-    Detect R-peaks in ECG signal using peak detection.
-
-    Parameters:
-        ecg_signal (array): Preprocessed ECG signal
-        fs (int): Sampling frequency (Hz)
-
-    Returns:
-        array: Indices of detected R-peaks
-    """
-
-    # Minimum distance between peaks (~0.6s)
-    min_distance = int(0.6 * fs)
-
-    peaks, _ = find_peaks(
-        ecg_signal,
-        distance=min_distance,
-        height=np.mean(ecg_signal)
-    )
-
-    return peaks
+from ecg_preprocessing import bandpass_filter
 
 
-def compute_rr_intervals(r_peaks, fs):
-    """
-    Compute RR intervals (seconds) from R-peak indices.
-    """
+def analyze(signal, fs):
+    filtered = bandpass_filter(signal, fs)
+    scale = np.percentile(filtered, 99) - np.median(filtered)
+    peaks, _ = find_peaks(filtered, distance=.30 * fs, prominence=.65 * scale,
+                          height=np.median(filtered) + .6 * scale)
+    rr = np.diff(peaks) * 1000.0 / fs
+    return filtered, peaks, rr, summarize(rr)
 
-    rr_intervals = np.diff(r_peaks) / fs
-    return rr_intervals
 
-
-def extract_hrv_features(rr_intervals):
-    """
-    Extract time-domain HRV features.
-
-    Returns:
-        dict: HRV features
-    """
-
-    mean_rr = np.mean(rr_intervals)
-    sdnn = np.std(rr_intervals)
-    rmssd = np.sqrt(np.mean(np.diff(rr_intervals) ** 2))
-
-    return {
-        "Mean_RR": mean_rr,
-        "SDNN": sdnn,
-        "RMSSD": rmssd
-    }
+def summarize(rr):
+    rr = np.asarray(rr, dtype=float)
+    if rr.size < 3 or not np.isfinite(rr).all() or np.any((rr < 300) | (rr > 2000)):
+        raise ValueError("Inspect peak detection: need >=3 intervals within 300–2000 ms")
+    return {"Mean rate (bpm)": 60000 / rr.mean(), "SDRR (ms)": rr.std(ddof=1),
+            "RMSSD (ms)": np.sqrt(np.mean(np.diff(rr)**2))}
